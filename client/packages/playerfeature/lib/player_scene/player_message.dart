@@ -33,7 +33,7 @@ class _PlayerMessageWidgetState extends State<PlayerMessageWidget> {
           final newScrollPosition = currentScrollPosition + scrollAmount;
 
           if (newScrollPosition >= maxScrollExtent) {
-            Future.delayed(const Duration(seconds: 10), () {
+            Future.delayed(const Duration(seconds: 20), () {
               widget.onMessageEnd();
             });
           } else {
