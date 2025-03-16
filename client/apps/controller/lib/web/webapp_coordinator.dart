@@ -108,4 +108,13 @@ class WebAppCoordinator
       await launchUrl(url, mode: LaunchMode.externalApplication);
     });
   }
+
+  @override
+  Future<T?> openPostMessageDialog<T>(BuildContext context) {
+    final sessionprovider = context.read<SessionFeatureUIBuilder>();
+    return showDialog(
+      context: context,
+      builder: (context) => sessionprovider.buildPostMessageDialog(context),
+    );
+  }
 }

@@ -5,10 +5,12 @@ abstract class PlayerViewModel extends ChangeNotifier {
   ValueNotifier<PlayerViewState> playerViewStateNotifier =
       ValueNotifier(PlayerViewState.loading());
   ValueNotifier<String?> roomIdNotifier = ValueNotifier(null);
+  ValueNotifier<String?> bottomMessage = ValueNotifier(null);
 
   SingalongConfiguration get configuration;
 
   void setup();
+  void resetBottomMessage();
 }
 
 class DefaultPlayerViewModel extends PlayerViewModel {
@@ -37,6 +39,7 @@ class DefaultPlayerViewModel extends PlayerViewModel {
   StreamController<int>? _seekDurationFromControlStreamController;
   StreamController<bool>? _togglePlayPauseStreamController;
   StreamController<double>? _volumeStreamController;
+  StreamController<String>? _playerMessageStreamController;
 
   final List<VideoController> _videoControllers = [];
   VideoController? _activeSongVideoController;
@@ -112,6 +115,8 @@ class DefaultPlayerViewModel extends PlayerViewModel {
     reservedViewModel.setupListeners();
 
     playerSocketRepository.requestPlayerData();
+
+    // request for messages
   }
 
   void setupListeners() {
@@ -178,6 +183,39 @@ class DefaultPlayerViewModel extends PlayerViewModel {
     _volumeStreamController?.stream.listen((volume) {
       debugPrint("Volume: $volume");
       _activeSongVideoController?.setVolume(volume);
+    });
+
+    // Player message stream
+    _playerMessageStreamController =
+        playerSocketRepository.playerMessageStreamController;
+    _playerMessageStreamController?.stream.listen((message) {
+      debugPrint("Player message: $message");
+      bottomMessage.value = message;
+      // if it receives, then timer should be deactivated
+      _messageCheckerTimer?.cancel();
+    });
+    // initial message; then start the timer
+    requestNewMessage();
+  }
+
+  Timer? _messageCheckerTimer;
+
+  void requestNewMessage() {
+    // attempts to get a new message
+    playerSocketRepository.requestPlayerMessage();
+    restartMessageTimer();
+  }
+
+  void restartMessageTimer() {
+    _messageCheckerTimer?.cancel();
+    _messageCheckerTimer = Timer.periodic(const Duration(minutes: 1), (timer) {
+      if (bottomMessage.value == null) {
+        // if after specified time, no message is received, then restart the timer
+        requestNewMessage();
+      } else {
+        // if it receives, then timer should be deactivated; it will be deactivated if it receives a message anyway
+        timer.cancel();
+      }
     });
   }
 
@@ -248,13 +286,38 @@ class DefaultPlayerViewModel extends PlayerViewModel {
   }
 
   String messageForScore(int score) {
-    if (score == 100) {
-      return "Fantastic!";
-    } else if (score >= 90) {
-      return "Amazing voice!";
-    } else {
-      return "Great singing!";
-    }
+    List<String> singingPraises = [
+      "Your voice is pure magic!",
+      "You sound like a professional!",
+      "That was breathtaking!",
+      "You’ve got the voice of an angel!",
+      "You could win a singing competition with that voice!",
+      "Your voice gives me chills!",
+      "I could listen to you sing all day!",
+      "Are you secretly a recording artist?",
+      "Your range is incredible!",
+      "That was absolutely flawless!",
+      "You hit every note perfectly!",
+      "You sound better than the original singer!",
+      "Your voice is like honey—smooth and sweet!",
+      "That was a standing ovation performance!",
+      "You sing with so much emotion—it’s beautiful!",
+      "I felt every word you sang!",
+      "You have a voice that belongs on the radio!",
+      "Are you Adele in disguise? Or perhaps Josh Groban?",
+      "That was Grammy-worthy!",
+      "Your voice is a gift to the world!",
+      "Deputa idol ba! Pa autograph bi!",
+      "Teh ikaw na may nami nga tingog!",
+      "Sa concert ako? Di ko magpati kapamati ko sa imo libre!",
+      "Isa pa ka kanta halin sa imo bi!",
+      "Nahuya man si Mariah Carey simo ba!",
+      "Idol! Ikaw na ma bulos kay Adele!",
+      "Nahuya na kami magkanta. Padayuna bi!",
+      "Daw ma puli na ko ba, may nag daog na!",
+    ];
+    final random = Random();
+    return singingPraises[random.nextInt(singingPraises.length)];
   }
 
   void _scoreAudioListener(VideoController controller) async {
@@ -294,5 +357,11 @@ class DefaultPlayerViewModel extends PlayerViewModel {
     playerViewStateNotifier.value = PlayerViewState.disconnected();
 
     super.dispose();
+  }
+
+  @override
+  void resetBottomMessage() {
+    bottomMessage.value = null;
+    requestNewMessage(); // attempt to get a new message
   }
 }

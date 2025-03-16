@@ -6,6 +6,7 @@ enum class RoomDataType(val value: String) {
     PLAYER_LIST("playerList"),
     ASSIGNED_PLAYER_IN_ROOM("assignedPlayerInRoom"),
     PARTICIPANTS_LIST("participantsList"),
+    ROOM_PLAYER_MESSAGE("roomPlayerMessage"),
     ALL("all"),
     ;
 

@@ -1,6 +1,7 @@
 package io.patterueldev.singalong.api
 
 import io.patterueldev.common.GenericResponse
+import io.patterueldev.session.PostMessageParameters
 import io.patterueldev.session.SessionService
 import io.patterueldev.session.connect.ConnectParameters
 import io.patterueldev.session.setuserpasscode.SetUserPasscodeParameters
@@ -30,4 +31,9 @@ class SessionController(
         sessionService.reconnect()
         return GenericResponse.success("こんにちは")
     }
+
+    @PostMapping("/message")
+    suspend fun postMessage(
+        @RequestBody postMessageParameters: PostMessageParameters,
+    ) = sessionService.postMessage(postMessageParameters)
 }

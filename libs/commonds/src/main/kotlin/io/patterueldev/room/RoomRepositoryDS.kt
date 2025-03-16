@@ -5,6 +5,8 @@ import io.patterueldev.common.PaginatedData
 import io.patterueldev.common.Pagination
 import io.patterueldev.mongods.room.RoomDocument
 import io.patterueldev.mongods.room.RoomDocumentRepository
+import io.patterueldev.mongods.roommessage.RoomMessageDocument
+import io.patterueldev.mongods.roommessage.RoomMessageDocumentRepository
 import io.patterueldev.mongods.session.SessionDocumentRepository
 import io.patterueldev.mongods.user.UserDocumentRepository
 import io.patterueldev.role.Role
@@ -22,6 +24,8 @@ import java.time.LocalDateTime
 @Repository
 open class RoomRepositoryDS : RoomRepository {
     @Autowired private lateinit var roomDocumentRepository: RoomDocumentRepository
+
+    @Autowired private lateinit var roomMessageDocumentRepository: RoomMessageDocumentRepository
 
     @Autowired private lateinit var userDocumentRepository: UserDocumentRepository
 
@@ -171,5 +175,33 @@ open class RoomRepositoryDS : RoomRepository {
         // TODO: implement QR code generation
         // http://localhost:4040/api/tunnels
         return "https://some.url/room/$roomId"
+    }
+
+    override suspend fun getFirstMessage(roomId: String): String? {
+        val roomMessages = roomMessageDocumentRepository.unreadRoomMessagesByRoomId(roomId)
+        if (roomMessages.isEmpty()) {
+            return null
+        }
+        val messages: MutableList<String> = mutableListOf()
+        for (roomMessage in roomMessages) {
+            roomMessage.displayedAt = LocalDateTime.now()
+            roomMessageDocumentRepository.save(roomMessage)
+            messages += "${roomMessage.userId}: ${roomMessage.message}"
+        }
+        return messages.joinToString("; ")
+    }
+
+    override suspend fun postMessage(
+        roomId: String,
+        userId: String,
+        message: String,
+    ) {
+        roomMessageDocumentRepository.save(
+            RoomMessageDocument(
+                roomId = roomId,
+                userId = userId,
+                message = message,
+            ),
+        )
     }
 }

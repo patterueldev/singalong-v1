@@ -6,6 +6,7 @@ enum RoomDataType {
   playerList,
   assignedPlayerInRoom,
   participantsList,
+  roomPlayerMessage,
   all,
   ;
 
@@ -21,6 +22,8 @@ enum RoomDataType {
         return 'assignedPlayerInRoom';
       case participantsList:
         return 'participantsList';
+      case roomPlayerMessage:
+        return 'roomPlayerMessage';
       case all:
         return 'all';
     }

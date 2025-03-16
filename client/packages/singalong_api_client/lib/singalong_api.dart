@@ -33,6 +33,14 @@ class SingalongAPI {
     return result.data as String;
   }
 
+  Future<void> postMessage(String message) async {
+    await apiClient.request(
+      path: APIPath.sessionMessage,
+      method: HttpMethod.POST,
+      payload: {'message': message},
+    );
+  }
+
   Future<APIPaginatedSongs> loadSongs(APILoadSongsParameters parameters) async {
     final result = await apiClient.request(
       path: APIPath.songs,

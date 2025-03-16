@@ -160,4 +160,14 @@ class MobileAppCoordinator
       await launchUrl(url, mode: LaunchMode.externalApplication);
     });
   }
+
+  @override
+  Future<T?> openPostMessageDialog<T>(BuildContext context) {
+    final sessionprovider = context.read<SessionFeatureUIBuilder>();
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => sessionprovider.buildPostMessageDialog(context),
+    );
+  }
 }

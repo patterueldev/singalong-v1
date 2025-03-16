@@ -100,4 +100,17 @@ class PlayerSocketRepositoryDS implements PlayerSocketRepository {
         debugPrint("Player - Volume: $data");
         controller.add(data as double);
       });
+
+  @override
+  StreamController<String> get playerMessageStreamController =>
+      socket.buildRoomEventStreamController(SocketEvent.roomPlayerMessage,
+          (data, controller) {
+        debugPrint("Player - Message: $data");
+        controller.add(data as String);
+      });
+
+  @override
+  void requestPlayerMessage() {
+    socket.emitRoomDataRequestEvent([RoomDataType.roomPlayerMessage]);
+  }
 }

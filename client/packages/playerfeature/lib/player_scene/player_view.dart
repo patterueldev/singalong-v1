@@ -3,6 +3,8 @@ part of '../playerfeature.dart';
 class PlayerView extends StatelessWidget {
   const PlayerView({super.key});
 
+  // Widget scrollingMessage(String message) =>
+
   @override
   Widget build(BuildContext context) => Consumer<PlayerViewModel>(
         builder: (_, viewModel, __) => Scaffold(
@@ -10,7 +12,23 @@ class PlayerView extends StatelessWidget {
           body: SafeArea(
             child: Stack(
               children: [
-                _buildBody(context, viewModel),
+                Column(
+                  children: [
+                    Expanded(child: _buildBody(context, viewModel)),
+                    ValueListenableBuilder(
+                      valueListenable: viewModel.bottomMessage,
+                      builder: (_, message, __) => message != null
+                          ? PlayerMessageWidget(
+                              message: message,
+                              onMessageEnd: () =>
+                                  viewModel.resetBottomMessage(),
+                            )
+                          : SizedBox.shrink(),
+                    ),
+
+                    // SizedBox.shrink(),
+                  ],
+                ),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
@@ -175,20 +193,23 @@ class PlayerView extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("Great Singing!!!"),
-                  // Text(
-                  //   state.score.toString(),
-                  //   style: const TextStyle(
-                  //     color: Colors.white,
-                  //     fontSize: 60,
-                  //     fontWeight: FontWeight.bold,
-                  //   ),
-                  // ),
-                  // const SizedBox(height: 16),
                   // Text(
                   //   state.message,
                   //   style: TextStyle(color: Colors.white, fontSize: 24),
                   // ),
+                  Text(
+                    state.score.toString(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 60,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    state.message,
+                    style: TextStyle(color: Colors.white, fontSize: 24),
+                  ),
                 ],
               ),
             ),

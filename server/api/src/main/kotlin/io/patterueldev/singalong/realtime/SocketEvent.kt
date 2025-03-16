@@ -14,4 +14,5 @@ enum class SocketEvent(val value: String) {
     ROOM_ASSIGNED("roomAssigned"),
     PLAYER_ASSIGNED("playerAssigned"),
     PARTICIPANTS_LIST("participantsList"),
+    ROOM_PLAYER_MESSAGE("roomPlayerMessage"),
 }

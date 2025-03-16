@@ -258,6 +258,12 @@ class SingalongSocketIOModule(
                 broadcasts++
             }
 
+            if (allOrType(RoomDataType.ROOM_PLAYER_MESSAGE)) {
+                println("Client[${client.sessionId}] - Room player message event received with data: $dataTypes.")
+                broadcastRoomMessageToPlayer(room.id, namespace)
+                broadcasts++
+            }
+
             if (broadcasts == 0) {
                 println("Client[${client.sessionId}] - Data types received are not supported: $dataTypes.")
             }
@@ -470,5 +476,17 @@ class SingalongSocketIOModule(
         val roomClients = clients ?: roomNamespace.allClients.filter { it.get<String>("clientType") != ClientType.CONTROLLER.name }
         println("Sending ${participantsInRoom.size} participants to ${roomClients.size} room clients")
         roomClients.forEach { it.sendEvent(SocketEvent.PARTICIPANTS_LIST.value, participantsInRoom) }
+    }
+
+    private fun broadcastRoomMessageToPlayer(
+        roomId: String,
+        namespace: SocketIONamespace? = null,
+        clients: List<SocketIOClient>? = null,
+    ) {
+        // get message from singalong service; if null, return
+        val message = singalongService.getFirstMessage(roomId) ?: return
+        val roomNamespace = namespace ?: roomNamespaces.find { it.name == "/room/$roomId" } ?: return
+        val roomClients = clients ?: roomNamespace.allClients.filter { it.get<String>("clientType") == ClientType.PLAYER.name }
+        roomClients.forEach { it.sendEvent(SocketEvent.ROOM_PLAYER_MESSAGE.value, message) }
     }
 }

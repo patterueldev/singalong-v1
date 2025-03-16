@@ -14,6 +14,7 @@ enum SocketEvent {
   roomAssigned,
   playerAssigned,
   participantsList,
+  roomPlayerMessage,
   ;
 
   String get value {
@@ -44,6 +45,8 @@ enum SocketEvent {
         return 'playerAssigned';
       case participantsList:
         return 'participantsList';
+      case roomPlayerMessage:
+        return 'roomPlayerMessage';
     }
   }
 }

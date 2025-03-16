@@ -7,3 +7,8 @@ abstract class ConnectRepository {
   Future<bool> checkAuthentication();
   Future<void> disconnect();
 }
+
+// TODO: Move this out of its own file
+abstract class RoomRepository {
+  Future<void> postMessage(String message);
+}

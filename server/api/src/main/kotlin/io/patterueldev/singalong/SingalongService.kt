@@ -102,4 +102,9 @@ class SingalongService {
         runBlocking {
             sessionService.getRoomQRCode(roomId)
         }
+
+    fun getFirstMessage(roomId: String) =
+        runBlocking {
+            sessionService.getFirstMessage(roomId)
+        }
 }

@@ -3,6 +3,7 @@ part of 'singalong_api_client.dart';
 enum APIPath {
   sessionConnect,
   sessionCheck,
+  sessionMessage,
   songs,
   songDetails,
   reserveSong,
@@ -24,6 +25,8 @@ enum APIPath {
         return '/session/connect';
       case sessionCheck:
         return '/session/check';
+      case sessionMessage:
+        return '/session/message';
       case songs:
         return '/songs';
       case songDetails:

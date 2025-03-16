@@ -46,8 +46,6 @@ internal class LoadSongsUseCase(
                 if (reservedSong != null) {
                     println("Song ${song.id} was reserved and already played in room")
                     song.alreadyPlayedInRoom = true
-                } else {
-                    println("Song ${song.id} was not reserved and not yet played in room")
                 }
             }
             if (parameters.keyword.isNullOrBlank()) {

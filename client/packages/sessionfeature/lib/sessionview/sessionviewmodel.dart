@@ -38,7 +38,9 @@ class DefaultSessionViewModel extends SessionViewModel {
     }
   }
 
+  @override
   String roomName = '';
+  @override
   String userName = '';
 
   StreamController<List<ReservedSongItem>>? streamController;

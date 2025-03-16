@@ -31,4 +31,12 @@ interface RoomRepository {
     suspend fun getUsersInRoom(roomId: String): List<RoomUser>
 
     suspend fun getRoomQRCode(roomId: String): String
+
+    suspend fun getFirstMessage(roomId: String): String?
+
+    suspend fun postMessage(
+        roomId: String,
+        userId: String,
+        message: String,
+    )
 }

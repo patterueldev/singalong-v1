@@ -2,6 +2,7 @@ package io.patterueldev.session
 
 import io.patterueldev.auth.AuthRepository
 import io.patterueldev.authuser.AuthUserRepository
+import io.patterueldev.common.ServiceUseCase
 import io.patterueldev.reservedsong.ReservedSongsRepository
 import io.patterueldev.room.RoomRepository
 import io.patterueldev.roomuser.RoomUserRepository
@@ -31,12 +32,15 @@ class SessionService(
     private val reconnectUseCase: ReconnectUseCase by lazy {
         ReconnectUseCase(authUserRepository, roomUserRepository, authRepository, roomRepository)
     }
+    private val postMessageUseCase: PostMessageUseCase by lazy {
+        PostMessageUseCase(roomUserRepository, roomRepository)
+    }
 
     suspend fun getActiveRooms() = roomRepository.findActiveRooms()
 
     suspend fun getAssignedRoomForPlayer(playerId: String) = roomRepository.findAssignedRoomForPlayer(playerId)
 
-    suspend fun findOrCreateRoom() = findOrCreateRoomUseCase.execute()
+    suspend fun findOrCreateRoom() = findOrCreateRoomUseCase()
 
     suspend fun connect(parameters: ConnectParameters): ConnectResponse = connectUseCase(parameters)
 
@@ -47,4 +51,22 @@ class SessionService(
     suspend fun getParticipantsFromRoom(roomId: String): List<UserParticipant> = getParticipantsFromRoomUseCase(roomId)
 
     suspend fun getRoomQRCode(roomId: String): String = roomRepository.getRoomQRCode(roomId)
+
+    suspend fun getFirstMessage(roomId: String): String? = roomRepository.getFirstMessage(roomId)
+
+    suspend fun postMessage(message: PostMessageParameters) = postMessageUseCase(message)
 }
+
+internal class PostMessageUseCase(
+    private val roomUserRepository: RoomUserRepository,
+    private val roomRepository: RoomRepository,
+) : ServiceUseCase<PostMessageParameters, Unit> {
+    override suspend fun execute(parameters: PostMessageParameters) {
+        val user = roomUserRepository.currentUser()
+        return roomRepository.postMessage(user.roomId, user.username, parameters.message)
+    }
+}
+
+data class PostMessageParameters(
+    val message: String,
+)

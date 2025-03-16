@@ -84,3 +84,19 @@ extension APIConnectResponseMapper on APIConnectResponseData {
     );
   }
 }
+
+// TODO: Move this out of its own file
+class RoomRepositoryDS extends RoomRepository {
+  final SingalongAPI api;
+  final APISessionManager sessionManager;
+
+  RoomRepositoryDS({
+    required this.api,
+    required this.sessionManager,
+  });
+
+  @override
+  Future<void> postMessage(String message) {
+    return api.postMessage(message);
+  }
+}

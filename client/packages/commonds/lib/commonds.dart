@@ -34,6 +34,12 @@ class CommonProvider {
         persistenceRepository: context.read(),
       ),
     ),
+    Provider<RoomRepository>(
+      create: (context) => RoomRepositoryDS(
+        api: context.read(),
+        sessionManager: context.read(),
+      ),
+    ),
     Provider<UserParticipantSocketRepository>(
       create: (context) => UserParticipantSocketRepositoryDS(
         socket: context.read(),

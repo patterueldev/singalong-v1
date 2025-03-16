@@ -42,9 +42,16 @@ class _SessionViewState extends State<SessionView> {
                     if (value == 'disconnect') {
                       viewModel.disconnect();
                     }
+                    if (value == 'post_message') {
+                      flow.openPostMessageDialog(context);
+                    }
                   },
                   itemBuilder: (BuildContext context) {
                     return [
+                      const PopupMenuItem<String>(
+                        value: 'post_message',
+                        child: Text('Post Message'),
+                      ),
                       PopupMenuItem<String>(
                         value: 'disconnect',
                         child: localizations.disconnectButtonText

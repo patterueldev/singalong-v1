@@ -78,10 +78,10 @@ class _SessionManagerScreenState extends State<SessionManagerScreen> {
             },
             itemBuilder: (BuildContext context) {
               return [
-                PopupMenuItem<String>(
+                const PopupMenuItem<String>(
                   value: 'disconnect',
                   child: Text("Disconnect"),
-                ),
+                )
               ];
             },
             icon: const Icon(Icons.menu),

@@ -15,6 +15,8 @@ part 'sessionview/sessionviewstate.dart';
 part 'sessionview/listentosonglistupdatesusecase.dart';
 part 'sessionnavigationcoordinator.dart';
 part 'sessionlocalizations.dart';
+part 'postmessage/post_message_dialog.dart';
+part 'postmessage/post_message_viewmodel.dart';
 
 class SessionFeatureUIBuilder {
   SessionFeatureUIBuilder();
@@ -31,5 +33,13 @@ class SessionFeatureUIBuilder {
           localizations: context.read(),
           flow: context.read(),
         ),
+      );
+
+  Widget buildPostMessageDialog(BuildContext context) =>
+      ChangeNotifierProvider<PostMessageViewModel>(
+        create: (context) => DefaultPostMessageViewModel(
+          roomRepository: context.read(),
+        ),
+        child: const PostMessageDialog(),
       );
 }
