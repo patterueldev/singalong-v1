@@ -12,7 +12,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@distube/ytdl-core": "^4.16.4",
+    "@distube/ytdl-core": "^4.16.10",
     "@distube/ytsr": "^2.0.4",
     "express": "^4.21.0",
     "jsonminify": "^0.4.2",

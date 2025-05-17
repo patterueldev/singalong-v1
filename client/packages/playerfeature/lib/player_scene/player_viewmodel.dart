@@ -307,21 +307,21 @@ class DefaultPlayerViewModel extends PlayerViewModel {
       "Are you Adele in disguise? Or perhaps Josh Groban?",
       "That was Grammy-worthy!",
       "Your voice is a gift to the world!",
-      "Deputa idol ba! Pa autograph bi!",
-      "Teh ikaw na may nami nga tingog!",
-      "Sa concert ako? Di ko magpati kapamati ko sa imo libre!",
-      "Isa pa ka kanta halin sa imo bi!",
-      "Nahuya man si Mariah Carey simo ba!",
-      "Idol! Ikaw na ma bulos kay Adele!",
-      "Nahuya na kami magkanta. Padayuna bi!",
-      "Daw ma puli na ko ba, may nag daog na!",
+      // "Deputa idol ba! Pa autograph bi!",
+      // "Teh ikaw na may nami nga tingog!",
+      // "Sa concert ako? Di ko magpati kapamati ko sa imo libre!",
+      // "Isa pa ka kanta halin sa imo bi!",
+      // "Nahuya man si Mariah Carey simo ba!",
+      // "Idol! Ikaw na ma bulos kay Adele!",
+      // "Nahuya na kami magkanta. Padayuna bi!",
+      // "Daw ma puli na ko ba, may nag daog na!",
     ];
     final random = Random();
     return singingPraises[random.nextInt(singingPraises.length)];
   }
 
   void _scoreAudioListener(VideoController controller) async {
-    final minSeconds = min(7, controller.value.duration.inSeconds);
+    final minSeconds = min(3, controller.value.duration.inSeconds);
     final duration = Duration(seconds: minSeconds);
     if (controller.value.position >= duration) {
       controller.pause();
