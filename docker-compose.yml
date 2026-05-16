@@ -36,7 +36,7 @@ services:
       - "9092:9092"
       - "5005:5005" # Debug port
     depends_on:
-      - js-service
+      - py-service
       - mongodb
       - minio
     environment:
@@ -64,14 +64,19 @@ services:
     networks:
       - singalong-server
 
-  js-service:
-    image: singalong-js:1.0.0
+  py-service:
+    image: singalong-py:1.0.0
     build:
-      context: microservices/js-service
+      context: microservices/py-service
       dockerfile: Dockerfile
-    container_name: js-service-container
+    container_name: py-service-container
     ports:
       - "3000:3000"
+    environment:
+      - FLASK_ENV=production
+      - OPENAI_API_KEY=$OPENAI_API_KEY
+      - OPENAI_MODEL=$OPENAI_MODEL
+      - SONG_DOWNLOAD_PATH=/app/songs
     networks:
       - singalong-server
     volumes:
