@@ -15,7 +15,7 @@ class ConnectivityPanelWidget extends StatelessWidget {
 
   String get websiteURL => "singalong.fun";
   String get connectivityQRData =>
-      "https://singalong.fun/session/connect?roomId=$roomId";
+      "https://singalong.nicenature.space/session/connect?roomId=$roomId";
 
   @override
   Widget build(BuildContext context) => Opacity(
