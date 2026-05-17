@@ -18,6 +18,7 @@ class AdminService(
     private val roomRepository: RoomRepository,
     private val authRepository: AuthRepository,
     private val authUserRepository: AuthUserRepository,
+    private val adminRoomId: String = "admin",
     private val coordinator: AdminCoordinator? = null,
 ) {
     private val loadRoomListUseCase: LoadRoomListUseCase by lazy {
@@ -25,7 +26,7 @@ class AdminService(
     }
 
     private val connectWithRoomUseCase: ConnectWithRoomUseCase by lazy {
-        ConnectWithRoomUseCase(roomRepository, authUserRepository, authRepository)
+        ConnectWithRoomUseCase(roomRepository, authUserRepository, authRepository, adminRoomId)
     }
 
     private val assignPlayerToRoomUseCase: AssignPlayerToRoomUseCase by lazy {
