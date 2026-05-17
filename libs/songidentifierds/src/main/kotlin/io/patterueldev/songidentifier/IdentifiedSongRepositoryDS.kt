@@ -35,7 +35,7 @@ internal class IdentifiedSongRepositoryDS(
     @Value("\${openai.token}") val openAIToken: String,
     @Value("\${openai.model}") val openAIModel: String,
 ) : IdentifiedSongRepository {
-    @Autowired private lateinit var jsServiceWebClient: WebClient
+    @Autowired private lateinit var songServiceWebClient: WebClient
 
     @Autowired private lateinit var songDocumentRepository: SongDocumentRepository
 
@@ -50,7 +50,7 @@ internal class IdentifiedSongRepositoryDS(
             println("Fetching info for song at $url")
             val parameters = IdentifySongParameters(url = url)
             withContext(Dispatchers.IO) {
-                jsServiceWebClient.post()
+                songServiceWebClient.post()
                     .uri("/identify")
                     .bodyValue(parameters)
                     .retrieve()
@@ -98,7 +98,7 @@ internal class IdentifiedSongRepositoryDS(
                 val parameters = DownloadSongParameters(url = sourceUrl, filename = filename)
                 val bytes =
                     withContext(Dispatchers.IO) {
-                        jsServiceWebClient.post()
+                        songServiceWebClient.post()
                             .uri("/download")
                             .bodyValue(parameters)
                             .retrieve()
@@ -279,7 +279,7 @@ internal class IdentifiedSongRepositoryDS(
                         val urlQueries = mapOf("keyword" to urlEncodedKeyword, "limit" to limit.toString())
                         val query = urlQueries.map { "${it.key}=${it.value}" }.joinToString("&")
                         val urlPath = "/search?$query"
-                        jsServiceWebClient.get()
+                        songServiceWebClient.get()
                             .uri(urlPath)
                             .retrieve()
                             .bodyToMono(Array<SearchResultItem>::class.java)
@@ -299,7 +299,7 @@ internal class IdentifiedSongRepositoryDS(
             // js service /enhance, send header `openai-key`
             val enhancedSong =
                 withContext(Dispatchers.IO) {
-                    jsServiceWebClient.post()
+                    songServiceWebClient.post()
                         .uri("/enhance")
                         .header("openai-key", openAIToken)
                         .header("openai-model", openAIModel)

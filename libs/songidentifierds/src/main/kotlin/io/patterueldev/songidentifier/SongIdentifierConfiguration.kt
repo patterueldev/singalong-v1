@@ -14,8 +14,8 @@ import org.springframework.web.reactive.function.client.WebClient
 @Configuration
 open class SongIdentifierConfiguration {
     @Bean
-    open fun jsServiceWebClient(
-        @Value("\${baseurl.js-service}") jsServiceUrl: String,
+    open fun songServiceWebClient(
+        @Value("\${baseurl.song-service}") songServiceUrl: String,
     ): WebClient {
         val sizeInMB = 200
         val sizeInBytes = sizeInMB * 1024 * 1024
@@ -25,7 +25,7 @@ open class SongIdentifierConfiguration {
                 .build()
 
         return WebClient.builder()
-            .baseUrl(jsServiceUrl)
+            .baseUrl(songServiceUrl)
             .exchangeStrategies(strategies)
             .build()
     }
