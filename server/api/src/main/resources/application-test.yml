@@ -1,5 +1,5 @@
 baseurl:
-  js-service: http://localhost:3000
+  song-service: ${SONG_SERVICE_URL:http://localhost:3000}
 openai:
   local: true
   host: http://localhost:1234/v1/
