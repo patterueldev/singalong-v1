@@ -6,7 +6,7 @@ Handles POST /identify endpoint.
 import logging
 from flask import Blueprint, request, jsonify
 from ..models import IdentifiedSong, Metadata, ErrorResponse
-from ..services import YouTubeService
+from ..services import YouTubeService, MetadataExtractionError
 
 logger = logging.getLogger(__name__)
 identify_bp = Blueprint('identify', __name__)
@@ -64,6 +64,13 @@ def identify():
         logger.info(f"Successfully identified: {identified_song.songTitle}")
         return jsonify(identified_song.model_dump(by_alias=False)), 200
     
+    except MetadataExtractionError as error:
+        logger.error(f"Metadata extraction error: {str(error)}")
+        return jsonify({
+            "success": False,
+            "message": str(error)
+        }), error.status_code
+
     except Exception as error:
         logger.error(f"Error identifying song: {str(error)}")
         return jsonify({

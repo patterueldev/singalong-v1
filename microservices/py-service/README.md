@@ -155,6 +155,8 @@ docker build -t singalong-py:1.0.0 .
 docker run -p 3000:3000 \
   -e OPENAI_API_KEY=your_key \
   -e OPENAI_MODEL=gpt-4-turbo-preview \
+  -e YTDLP_COOKIES_FILE=/app/cookies/cookies.txt \
+  -v /absolute/path/to/cookies.txt:/app/cookies/cookies.txt:ro \
   singalong-py:1.0.0
 ```
 
@@ -212,6 +214,9 @@ HTTP Status Codes:
 - `OPENAI_MODEL`: OpenAI model to use (default: gpt-4)
 - `SONG_DOWNLOAD_PATH`: Path for storing downloaded files
 - `LOG_LEVEL`: Logging level (default: INFO)
+- `YTDLP_COOKIES_FILE`: Optional absolute path to a Netscape cookies file for yt-dlp (helps with YouTube bot-detection/age-gate edge cases)
+
+When running with Docker Compose in this repo, the host cookie file is configured via `YTDLP_COOKIES_PATH` in the root `.env`, and mounted into py-service as `/app/cookies/cookies.txt`.
 
 ## Logging
 
