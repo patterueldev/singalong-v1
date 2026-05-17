@@ -84,7 +84,7 @@ class _PlayerWrapperState extends State<PlayerWrapper> {
     final configuration = context.read<SingalongConfiguration>();
     final host = configuration.storageHost;
     // TODO: this will be customizable in the future
-    final uri = configuration.buildResourceURL("assets/flames-loop.mp4");
+    final uri = configuration.buildResourceURL("assets/loop.mp4");
     debugPrint("Loading video from $uri");
     final controller = VideoPlayerController.networkUrl(uri);
     _controller = controller;

@@ -43,9 +43,9 @@ class WebSplashScreenViewModel extends SplashScreenViewModel {
       if (host?.contains("local") == true) return;
 
       debugPrint("Tunnel is enabled");
-      const apiTunnelUrl = "https://api.singalong.fun/";
-      const socketUrl = "https://socket.singalong.fun/";
-      const storageUrl = "https://storage.singalong.fun/";
+      const apiTunnelUrl = "https://singalong-api.nicenature.space/";
+      const socketUrl = "https://singalong-socket.nicenature.space/";
+      const storageUrl = "https://singalong-storage.nicenature.space/";
 
       final apiUri = Uri.parse(apiTunnelUrl);
       await persistenceService.saveString(
