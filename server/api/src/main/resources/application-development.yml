@@ -1,12 +1,39 @@
 baseurl:
-  js-service: http://localhost:3000
+  song-service: ${SONG_SERVICE_URL:http://localhost:3000}
 openai:
   local: true
   host: http://localhost:1234/v1/
   model: "TheBloke/Mistral-7B-Instruct-v0.2-GGUF/mistral-7b-instruct-v0.2.Q4_K_S.gguf"
+cors:
+  allowedHosts: ${CORS_ALLOWED_HOSTS:localhost,127.0.0.1,thursday.local}
+  allowedPorts: ${CORS_ALLOWED_PORTS:80,8080,8081,9092}
 spring:
   data:
     mongodb:
       host: localhost
+      username: ${MONGO_DB_USERNAME:singalong_user}
+      password: ${MONGO_DB_PASSWORD:singalong_password}
+      database: ${MONGO_DB:singalong}
+      authentication-database: ${MONGO_DB:singalong}
+jwt:
+  secret: ${JWT_SECRET:abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890}
+singalong:
+  seeders:
+    admin:
+      username: ${SINGALONG_SEEDERS_ADMIN_USERNAME:pat}
+      passcode: ${SINGALONG_SEEDERS_ADMIN_PASSCODE:1234}
+    room:
+      id: ${SINGALONG_SEEDERS_ROOM_ID:admin}
+      name: ${SINGALONG_SEEDERS_ROOM_NAME:Admin Room}
+      passcode: ${SINGALONG_SEEDERS_ROOM_PASSCODE:admin}
+    idle:
+      id: ${SINGALONG_SEEDERS_IDLE_ID:idle}
+      name: ${SINGALONG_SEEDERS_IDLE_NAME:The Idle}
+      passcode: ${SINGALONG_SEEDERS_IDLE_PASSCODE:idle}
 minio:
-  endpoint: "http://localhost:8080/storage"
+  endpoint: "http://localhost:9000"
+  accessKey: ${MINIO_ACCESS_KEY:accessKey}
+  secretKey: ${MINIO_SECRET_KEY:secretKey}
+socketio:
+  hostname: localhost
+  port: 9092

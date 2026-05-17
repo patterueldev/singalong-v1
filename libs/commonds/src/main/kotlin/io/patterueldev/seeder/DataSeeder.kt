@@ -5,8 +5,6 @@ import io.patterueldev.mongods.room.RoomDocumentRepository
 import io.patterueldev.mongods.user.UserDocument
 import io.patterueldev.mongods.user.UserDocumentRepository
 import io.patterueldev.role.Role
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.CommandLineRunner
 import org.springframework.context.annotation.Profile
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -14,46 +12,21 @@ import org.springframework.stereotype.Component
 
 @Component
 @Profile("!test")
-class DataSeeder : CommandLineRunner {
-    @Autowired private lateinit var userDocumentRepository: UserDocumentRepository
-
-    @Autowired private lateinit var roomDocumentRepository: RoomDocumentRepository
-
-    @Autowired private lateinit var passwordEncoder: PasswordEncoder
-
-    @Value("\${singalong.seeders.room.id}")
-    private lateinit var roomId: String
-
-    @Value("\${singalong.seeders.room.name}")
-    private lateinit var roomName: String
-
-    @Value("\${singalong.seeders.room.passcode}")
-    private lateinit var roomPasscode: String
-
-    @Value("\${singalong.seeders.admin.username}")
-    private lateinit var adminUsername: String
-
-    @Value("\${singalong.seeders.admin.passcode}")
-    private lateinit var adminPasscode: String
-
-    @Value("\${singalong.seeders.idle.id}")
-    private lateinit var idleRoomId: String
-
-    @Value("\${singalong.seeders.idle.name}")
-    private lateinit var idleRoomName: String
-
-    @Value("\${singalong.seeders.idle.passcode}")
-    private lateinit var idleRoomPasscode: String
-
+class DataSeeder(
+    private val userDocumentRepository: UserDocumentRepository,
+    private val roomDocumentRepository: RoomDocumentRepository,
+    private val passwordEncoder: PasswordEncoder,
+    private val seedersProperties: SeedersProperties,
+) : CommandLineRunner {
     override fun run(vararg args: String?) {
-        val adminRoom = roomDocumentRepository.findRoomById(roomId)
+        val adminRoom = roomDocumentRepository.findRoomById(seedersProperties.room.id)
 
         if (adminRoom == null) {
             val newAdminRoom =
                 RoomDocument(
-                    id = roomId,
-                    name = roomName,
-                    passcode = passwordEncoder.encode(roomPasscode),
+                    id = seedersProperties.room.id,
+                    name = seedersProperties.room.name,
+                    passcode = passwordEncoder.encode(seedersProperties.room.passcode),
                     archivedAt = null,
                 )
             roomDocumentRepository.save(newAdminRoom)
@@ -63,13 +36,13 @@ class DataSeeder : CommandLineRunner {
         }
 
         // create admin user
-        val admin = userDocumentRepository.findByUsername(adminUsername)
+        val admin = userDocumentRepository.findByUsername(seedersProperties.admin.username)
 
         if (admin == null) {
             val newAdmin =
                 UserDocument(
-                    username = adminUsername,
-                    passcode = passwordEncoder.encode(adminPasscode),
+                    username = seedersProperties.admin.username,
+                    passcode = passwordEncoder.encode(seedersProperties.admin.passcode),
                     role = Role.ADMIN,
                 )
             userDocumentRepository.save(newAdmin)
@@ -79,14 +52,14 @@ class DataSeeder : CommandLineRunner {
         }
 
         // create idle room
-        val idleRoom = roomDocumentRepository.findRoomById(idleRoomId)
+        val idleRoom = roomDocumentRepository.findRoomById(seedersProperties.idle.id)
 
         if (idleRoom == null) {
             val newIdleRoom =
                 RoomDocument(
-                    id = idleRoomId,
-                    name = idleRoomName,
-                    passcode = passwordEncoder.encode(idleRoomPasscode),
+                    id = seedersProperties.idle.id,
+                    name = seedersProperties.idle.name,
+                    passcode = passwordEncoder.encode(seedersProperties.idle.passcode),
                     archivedAt = null,
                 )
             roomDocumentRepository.save(newIdleRoom)

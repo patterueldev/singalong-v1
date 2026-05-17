@@ -17,9 +17,15 @@ class SingalongSocket {
   Future<void> connectIdleSocket(String name, String deviceId) async {
     final completer = Completer<bool>();
     if (_idleSocket != null) {
-      throw Exception("Idle socket already initialized");
+      debugPrint("Idle socket already exists, disconnecting first...");
+      _idleSocket?.disconnect();
+      _idleSocket = null;
+      // Give a bit of time for the socket to fully disconnect
+      await Future.delayed(const Duration(milliseconds: 500));
     }
     final uri = configuration.buildSocketURL("idle");
+    debugPrint(
+        "Connecting idle socket: uri=$uri playerName=$name deviceId=$deviceId");
     final option = IO.OptionBuilder()
         .setTransports(['websocket']) // for Flutter or Dart VM
         .setExtraHeaders({
@@ -35,6 +41,14 @@ class SingalongSocket {
     });
     _idleSocket?.onDisconnect((_) {
       debugPrint('disconnect from idle socket');
+      if (!completer.isCompleted) completer.complete(false);
+    });
+    _idleSocket?.onConnectError((error) {
+      debugPrint("idle socket connect_error: $error");
+      if (!completer.isCompleted) completer.complete(false);
+    });
+    _idleSocket?.onError((error) {
+      debugPrint("idle socket error: $error");
       if (!completer.isCompleted) completer.complete(false);
     });
     _idleSocket?.connect();

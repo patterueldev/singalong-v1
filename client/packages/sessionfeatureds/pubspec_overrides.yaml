@@ -1,4 +1,4 @@
-# melos_managed_dependency_overrides: sessionfeature,singalong_api_client,common,core,commonds
+# melos_managed_dependency_overrides: common,commonds,core,sessionfeature,singalong_api_client
 dependency_overrides:
   common:
     path: ../common

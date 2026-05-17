@@ -9,6 +9,7 @@ abstract class PlayerViewModel extends ChangeNotifier {
   SingalongConfiguration get configuration;
 
   void setup();
+  Future<void> resetPlayerUsername();
 }
 
 class DefaultPlayerViewModel extends PlayerViewModel {
@@ -37,6 +38,8 @@ class DefaultPlayerViewModel extends PlayerViewModel {
   StreamController<int>? _seekDurationFromControlStreamController;
   StreamController<bool>? _togglePlayPauseStreamController;
   StreamController<double>? _volumeStreamController;
+  Timer? _assignmentWatchdog;
+  bool _receivedRoomAssignment = false;
 
   final List<VideoController> _videoControllers = [];
   VideoController? _activeSongVideoController;
@@ -45,27 +48,44 @@ class DefaultPlayerViewModel extends PlayerViewModel {
 
   @override
   void setup() async {
-    isConnected.value = false;
-    playerViewStateNotifier.value = PlayerViewState.loading();
+    try {
+      isConnected.value = false;
+      playerViewStateNotifier.value = PlayerViewState.loading();
 
-    // TODO: Handle unique name to be truly unique, like get it from the server instead of local generation
-    final username = await persistenceRepository.getUniqueName();
-    final deviceId = await persistenceRepository.getDeviceId();
-    await playerSocketRepository.registerIdlePlayer(username, deviceId);
+      // TODO: Handle unique name to be truly unique, like get it from the server instead of local generation
+      final username = await persistenceRepository.getUniqueName();
+      final deviceId = await persistenceRepository.getDeviceId();
+      final idleSocketUri = configuration.buildSocketURL("idle");
+      debugPrint(
+          "Player setup: username=$username deviceId=$deviceId idleSocket=$idleSocketUri");
+      await playerSocketRepository.registerIdlePlayer(username, deviceId);
 
-    debugPrint("Player connecting to the server");
-    isConnected.value = true;
-    playerViewStateNotifier.value = PlayerViewState.disconnected();
+      debugPrint(
+          "Player connected to idle socket; waiting for room assignment");
+      isConnected.value = true;
+      playerViewStateNotifier.value = PlayerViewState.disconnected();
 
-    _roomAssignedStreamController =
-        playerSocketRepository.roomAssignedStreamController;
-    _roomAssignedStreamController?.stream.listen((roomId) {
-      debugPrint("Room assigned: $roomId");
-      // re-establish connection
-      establishConnection(roomId);
-    });
+      _roomAssignedStreamController =
+          playerSocketRepository.roomAssignedStreamController;
+      _roomAssignedStreamController?.stream.listen((roomId) {
+        _receivedRoomAssignment = true;
+        _assignmentWatchdog?.cancel();
+        debugPrint("Room assigned via socket: $roomId");
+        // re-establish connection
+        establishConnection(roomId);
+      });
 
-    playerSocketRepository.checkIfAssignedToRoom(username);
+      playerSocketRepository.checkIfAssignedToRoom(username);
+      _assignmentWatchdog?.cancel();
+      _assignmentWatchdog = Timer(const Duration(seconds: 8), () {
+        if (_receivedRoomAssignment) return;
+        debugPrint(
+            "No room assignment received yet. If admin assign fails with 'Player user not found', connect this username once via /session/connect first.");
+      });
+    } catch (e) {
+      debugPrint("Player setup failed: $e");
+      playerViewStateNotifier.value = PlayerViewState.failure(e.toString());
+    }
   }
 
   void establishConnection(String roomId) async {
@@ -88,10 +108,11 @@ class DefaultPlayerViewModel extends PlayerViewModel {
     var canProceed = false;
     connectResult.fold(
       (l) {
-        debugPrint("Error: $l");
+        debugPrint("Player /session/connect failed: $l");
         playerViewStateNotifier.value = PlayerViewState.failure(l.toString());
       },
       (r) {
+        debugPrint("Player /session/connect succeeded");
         canProceed = true;
       },
     );
@@ -286,6 +307,7 @@ class DefaultPlayerViewModel extends PlayerViewModel {
   @override
   void dispose() async {
     await _clearVideoControllers();
+    _assignmentWatchdog?.cancel();
 
     _currentSongController?.close();
     _seekDurationFromControlStreamController?.close();
@@ -294,5 +316,11 @@ class DefaultPlayerViewModel extends PlayerViewModel {
     playerViewStateNotifier.value = PlayerViewState.disconnected();
 
     super.dispose();
+  }
+
+  Future<void> resetPlayerUsername() async {
+    await persistenceRepository.clearUniqueName();
+    debugPrint("Player username reset. Restarting session...");
+    setup();
   }
 }

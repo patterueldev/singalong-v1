@@ -21,6 +21,11 @@ class SingalongServerApplication {
         val config = Configuration()
         config.hostname = hostname
         config.port = port
+        // Enable websocket and polling transports
+        config.setTransports(
+            com.corundumstudio.socketio.Transport.WEBSOCKET,
+            com.corundumstudio.socketio.Transport.POLLING,
+        )
         return SocketIOServer(config)
     }
 }

@@ -1,4 +1,4 @@
-# melos_managed_dependency_overrides: connectfeature,connectfeatureds,downloadfeature,downloadfeature_ds,sessionfeature,sessionfeatureds,singalong_api_client,songbookfeature,songbookfeatureds,common,commonds,core
+# melos_managed_dependency_overrides: common,commonds,connectfeature,connectfeatureds,core,downloadfeature,downloadfeature_ds,sessionfeature,sessionfeatureds,singalong_api_client,songbookfeature,songbookfeatureds
 dependency_overrides:
   common:
     path: ../../packages/common

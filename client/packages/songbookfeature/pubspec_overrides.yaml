@@ -1,3 +1,6 @@
-# melos_managed_dependency_overrides: core,common
+# melos_managed_dependency_overrides: common,core
 dependency_overrides:
-  {common: {path: ../common}, core: {path: ../core}}
+  common:
+    path: ../common
+  core:
+    path: ../core

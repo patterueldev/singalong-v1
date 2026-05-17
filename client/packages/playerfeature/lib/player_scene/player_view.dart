@@ -123,9 +123,21 @@ class PlayerView extends StatelessWidget {
   // could be a video player with "idle" video
   Widget _buildIdleConnected(BuildContext context) => Container(
         child: Center(
-          child: Text(
-            'Select a song to play',
-            style: Theme.of(context).textTheme.titleLarge,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Select a song to play',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 32),
+              Consumer<PlayerViewModel>(
+                builder: (_, viewModel, __) => ElevatedButton(
+                  onPressed: () => viewModel.resetPlayerUsername(),
+                  child: const Text('Reset Player'),
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -142,21 +154,25 @@ class PlayerView extends StatelessWidget {
             right: 0,
             child: ValueListenableBuilder(
               valueListenable: state.currentSeekValueNotifier,
-              builder: (_, value, __) => Opacity(
-                opacity: 0.5,
-                child: Slider(
-                  value: value,
-                  min: 0,
-                  max: state.maxSeekValue,
-                  onChanged: (value) {
-                    state.currentSeekValueNotifier.value = value;
-                  },
-                  onChangeEnd: (value) {
-                    state.videoPlayerController
-                        .seekTo(Duration(seconds: value.toInt()));
-                  },
-                ),
-              ),
+              builder: (_, value, __) {
+                // Clamp value to prevent exceeding max bound (rounding edge case)
+                final clampedValue = value.clamp(0.0, state.maxSeekValue);
+                return Opacity(
+                  opacity: 0.5,
+                  child: Slider(
+                    value: clampedValue,
+                    min: 0,
+                    max: state.maxSeekValue,
+                    onChanged: (newValue) {
+                      state.currentSeekValueNotifier.value = newValue;
+                    },
+                    onChangeEnd: (newValue) {
+                      state.videoPlayerController
+                          .seekTo(Duration(seconds: newValue.toInt()));
+                    },
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -204,8 +220,8 @@ class PlayerView extends StatelessWidget {
             Text('Error: $error', style: TextStyle(color: Colors.white)),
             const SizedBox(height: 16),
             ElevatedButton(
-              onPressed: () => viewModel.setup(),
-              child: Text('Retry'),
+              onPressed: () => viewModel.resetPlayerUsername(),
+              child: Text('Retry with Reset'),
             ),
           ],
         ),

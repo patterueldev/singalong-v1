@@ -90,8 +90,13 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-
 *.bkp
 
 ### Application Configuration ###
 application-secrets.yml
+
+# FVM Version Cache
+.fvm/
+
+# Local runtime data (cookies, temporary assets, etc.)
+/data/

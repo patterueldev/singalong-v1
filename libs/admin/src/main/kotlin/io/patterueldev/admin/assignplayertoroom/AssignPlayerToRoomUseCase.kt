@@ -15,7 +15,11 @@ internal class AssignPlayerToRoomUseCase(
         try {
             println("AssignPlayerToRoomUseCase: $parameters")
             val room = roomRepository.findRoomById(parameters.roomId) ?: return GenericResponse.failure("Room not found")
-            val user = authUserRepository.findUserByUsername(parameters.playerId) ?: return GenericResponse.failure("User not found")
+            val user =
+                authUserRepository.findUserByUsername(parameters.playerId)
+                    ?: return GenericResponse.failure(
+                        "Player user not found. Ensure the player has connected to the idle socket first.",
+                    )
 
             println("Assigning player to room: $user, $room")
             roomRepository.assignPlayerToRoom(user.username, room.id)
