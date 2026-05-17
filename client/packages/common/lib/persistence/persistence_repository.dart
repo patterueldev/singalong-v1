@@ -30,6 +30,7 @@ abstract class PersistenceRepository {
 
   Future<String> getDeviceId();
   Future<String> getUniqueName();
+  Future<void> clearUniqueName() => clear(PersistenceKey.uniqueName);
 }
 
 enum PersistenceKey {
