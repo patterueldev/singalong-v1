@@ -1,4 +1,4 @@
-# melos_managed_dependency_overrides: adminfeature,singalong_api_client,common,core,commonds
+# melos_managed_dependency_overrides: adminfeature,common,commonds,core,singalong_api_client
 dependency_overrides:
   adminfeature:
     path: ../adminfeature

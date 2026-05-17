@@ -19,3 +19,5 @@ scripts:
   generate_localization:
     run: |
       melos exec -- flutter pub run intl_translation:generate_from_arb --output-dir=lib/l10n lib/app_localizations.dart lib/l10n/*.arb
+
+sdkPath: .fvm/flutter_sdk
