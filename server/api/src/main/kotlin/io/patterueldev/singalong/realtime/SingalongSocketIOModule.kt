@@ -5,9 +5,11 @@ import com.corundumstudio.socketio.SocketIOClient
 import com.corundumstudio.socketio.SocketIONamespace
 import com.corundumstudio.socketio.SocketIOServer
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import io.patterueldev.authuser.AuthUserRepository
 import io.patterueldev.client.ClientType
 import io.patterueldev.jwt.JwtUtil
 import io.patterueldev.reservation.next.SkipSongParameters
+import io.patterueldev.role.Role
 import io.patterueldev.room.Room
 import io.patterueldev.singalong.ServerCoordinator
 import io.patterueldev.singalong.SingalongService
@@ -25,6 +27,7 @@ class SingalongSocketIOModule(
     @Autowired private val jwtUtil: JwtUtil,
     @Autowired private val singalongService: SingalongService,
     @Autowired private val serverCoordinator: ServerCoordinator,
+    @Autowired private val authUserRepository: AuthUserRepository,
 ) {
     private var idleNamespace: SocketIONamespace = server.addNamespace("/idle")
     private val roomNamespaces = mutableListOf<SocketIONamespace>()
@@ -67,6 +70,19 @@ class SingalongSocketIOModule(
             }
             client.set("name", playerId)
             client.set("deviceId", deviceId)
+
+            // Auto-create auth user if it doesn't exist
+            try {
+                val existingUser = authUserRepository.findUserByUsername(playerId)
+                if (existingUser == null) {
+                    authUserRepository.createUser(playerId, null, Role.USER_HOST)
+                    println("Created new auth user for player: $playerId")
+                } else {
+                    println("Auth user already exists for player: $playerId")
+                }
+            } catch (e: Exception) {
+                println("Error creating auth user for player $playerId: ${e.message}")
+            }
 
             // send players list to admin
             roomNamespaces.forEach { roomNamespace ->
