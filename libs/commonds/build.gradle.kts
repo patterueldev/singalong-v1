@@ -14,6 +14,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.spring.boot.data.mongodb)
     implementation(libs.spring.boot.web)
+    implementation(libs.spring.boot.validation)
     implementation(libs.spring.boot.security)
     implementation(libs.minio)
     implementation(projects.mongoDs)
@@ -22,6 +23,7 @@ dependencies {
     runtimeOnly(libs.jsonwebtoken.impl)
     runtimeOnly(libs.jsonwebtoken.jackson)
     api(projects.common)
+    testImplementation(libs.spring.boot.test)
     testImplementation(kotlin("test"))
 }
 tasks.test {
