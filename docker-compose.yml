@@ -77,10 +77,12 @@ services:
       - OPENAI_API_KEY=$OPENAI_API_KEY
       - OPENAI_MODEL=$OPENAI_MODEL
       - SONG_DOWNLOAD_PATH=/app/songs
+      - YTDLP_COOKIES_FILE=/app/cookies/cookies.txt
     networks:
       - singalong-server
     volumes:
-      - $SONG_DOWNLOAD_PATH:/app/songs
+      - ${SONG_DOWNLOAD_PATH:-./data/songs}:/app/songs
+      - ${YTDLP_COOKIES_PATH:-./data/cookies.txt}:/app/cookies/cookies.txt:ro
 
   mongodb:
     image: mongo:latest
@@ -94,7 +96,7 @@ services:
       MONGO_DB_USERNAME: $MONGO_DB_USERNAME
       MONGO_DB_PASSWORD: $MONGO_DB_PASSWORD
     volumes:
-      - mongodb_data_v6:/data/db
+      - ${MONGODB_DATA_PATH:-./data/mongodb}:/data/db
       - ./init-mongo:/docker-entrypoint-initdb.d
     networks:
       - singalong-server
@@ -105,12 +107,10 @@ services:
     container_name: cloudflared-container
     command:
       - "tunnel"
+      - "--no-autoupdate"
       - "run"
-      - "$CLOUDFLARED_TUNNEL_NAME"
-    volumes:
-      - ./cloudflared-config.yml:/etc/cloudflared/config.yml
-      - ~/.cloudflared/cert.pem:/etc/cloudflared/cert.pem
-      - ~/.cloudflared/$CLOUDFLARED_TUNNEL_NAME.json:/etc/cloudflared/credentials.json
+      - "--token"
+      - "$CLOUDFLARED_TOKEN"
     networks:
       - singalong-server
 
